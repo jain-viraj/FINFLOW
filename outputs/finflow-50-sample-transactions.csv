@@ -1,0 +1,51 @@
+Transaction Date,Narration,Debit Amount,Credit Amount,Reference
+01/11/2026,"Monthly salary",,58000.00,TEST-001
+01/11/2026,"Apartment rent",16000.00,,TEST-002
+02/11/2026,"Groceries, weekly shop",1470.80,,TEST-003
+02/11/2026,"Metro card recharge",300.00,,TEST-004
+03/11/2026,"Mobile plan",399.00,,TEST-005
+03/11/2026,"Lunch delivery",285.50,,TEST-006
+04/11/2026,"Electricity bill",1260.75,,TEST-007
+04/11/2026,"Bookstore",545.00,,TEST-008
+05/11/2026,"Cafe",210.00,,TEST-009
+05/11/2026,"Freelance invoice",,7200.00,TEST-010
+06/11/2026,"Pharmacy",486.90,,TEST-011
+06/11/2026,"Internet bill",899.00,,TEST-012
+07/11/2026,"Auto rickshaw",145.00,,TEST-013
+07/11/2026,"Cinema tickets",560.00,,TEST-014
+08/11/2026,"Vegetable market",378.50,,TEST-015
+08/11/2026,"Online course",1199.00,,TEST-016
+09/11/2026,"Household supplies",950.00,,TEST-017
+09/11/2026,"Train tickets",1280.00,,TEST-018
+10/11/2026,"Bakery",260.00,,TEST-019
+10/11/2026,"Health checkup",1350.00,,TEST-020
+11/11/2026,"Restaurant dinner",1095.25,,TEST-021
+11/11/2026,"Travel reimbursement",,1850.00,TEST-022
+12/11/2026,"Streaming subscription",199.00,,TEST-023
+12/11/2026,"Stationery",184.00,,TEST-024
+13/11/2026,"Fuel",1500.00,,TEST-025
+13/11/2026,"Laundry",420.00,,TEST-026
+14/11/2026,"Apartment rent",16000.00,,TEST-027
+14/11/2026,"Groceries, weekly shop",1470.80,,TEST-028
+15/11/2026,"Metro card recharge",300.00,,TEST-029
+15/11/2026,"Mobile plan",399.00,,TEST-030
+16/11/2026,"Lunch delivery",285.50,,TEST-031
+16/11/2026,"Electricity bill",1260.75,,TEST-032
+17/11/2026,"Store refund",,699.00,TEST-033
+17/11/2026,"Bookstore",545.00,,TEST-034
+18/11/2026,"Cafe",210.00,,TEST-035
+18/11/2026,"Pharmacy",486.90,,TEST-036
+19/11/2026,"Internet bill",899.00,,TEST-037
+19/11/2026,"Auto rickshaw",145.00,,TEST-038
+20/11/2026,"Cinema tickets",560.00,,TEST-039
+20/11/2026,"Vegetable market",378.50,,TEST-040
+21/11/2026,"Interest credit",,125.35,TEST-041
+21/11/2026,"Online course",1199.00,,TEST-042
+22/11/2026,"Household supplies",950.00,,TEST-043
+22/11/2026,"Train tickets",1280.00,,TEST-044
+23/11/2026,"Bakery",260.00,,TEST-045
+23/11/2026,"Health checkup",1350.00,,TEST-046
+24/11/2026,"Restaurant dinner",1095.25,,TEST-047
+24/11/2026,"Freelance deposit",,4000.00,TEST-048
+25/11/2026,"Streaming subscription",199.00,,TEST-049
+25/11/2026,"Stationery",184.00,,TEST-050

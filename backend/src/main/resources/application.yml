@@ -1,0 +1,92 @@
+app:
+  categorization:
+    llm:
+      enabled: ${FINFLOW_CATEGORIZATION_LLM_ENABLED:true}
+spring:
+  messages:
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+  mail:
+    host: ${FINFLOW_SMTP_HOST:}
+    port: ${FINFLOW_SMTP_PORT:587}
+    username: ${FINFLOW_SMTP_USERNAME:}
+    password: ${FINFLOW_SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${FINFLOW_SMTP_AUTH:true}
+      "[mail.smtp.starttls.enable]": ${FINFLOW_SMTP_STARTTLS:true}
+      "[mail.smtp.starttls.required]": ${FINFLOW_SMTP_STARTTLS:true}
+      "[mail.smtp.ssl.checkserveridentity]": true
+      "[mail.smtp.connectiontimeout]": 3000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
+  application:
+    name: finflow
+  datasource:
+    url: ${FINFLOW_DB_URL:jdbc:mysql://localhost:3306/finflow}
+    username: ${FINFLOW_DB_USERNAME:finflow_app}
+    password: ${FINFLOW_DB_PASSWORD}
+    hikari:
+      connection-timeout: 5000
+      data-source-properties:
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
+        characterEncoding: UTF-8
+        connectionCollation: utf8mb4_0900_ai_ci
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    validate-migration-naming: true
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  error:
+    include-message: never
+    include-binding-errors: never
+
+management:
+  health:
+    mail:
+      enabled: ${FINFLOW_SMTP_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+finflow:
+  openapi-enabled: ${FINFLOW_OPENAPI_ENABLED:false}
+  finance-zone: ${FINFLOW_FINANCE_ZONE:Asia/Kolkata}
+  investments:
+    stale-price-hours: ${FINFLOW_INVESTMENT_STALE_HOURS:24}
+    deleted-retention-days: ${FINFLOW_INVESTMENT_RETENTION_DAYS:30}
+    concentration-threshold: ${FINFLOW_INVESTMENT_CONCENTRATION_THRESHOLD:40}
+  market:
+    free-daily-enabled: ${FINFLOW_FREE_DAILY_ENABLED:false}
+    twelve-data-username: ${FINFLOW_TWELVE_DATA_USERNAME:}
+    twelve-data-api-key: ${FINFLOW_TWELVE_DATA_API_KEY:}
+    upstox-username: ${FINFLOW_UPSTOX_USERNAME:}
+    upstox-access-token: ${FINFLOW_UPSTOX_ACCESS_TOKEN:}
+  auth:
+    secret: ${FINFLOW_AUTH_SECRET}
+    secure-cookie: ${FINFLOW_SECURE_COOKIE:true}
+    development-otp: ${FINFLOW_DEV_OTP:}
+    email-from: ${FINFLOW_RESET_EMAIL_FROM:}
+
+springdoc:
+  api-docs:
+    enabled: ${finflow.openapi-enabled}
+  swagger-ui:
+    enabled: ${finflow.openapi-enabled}

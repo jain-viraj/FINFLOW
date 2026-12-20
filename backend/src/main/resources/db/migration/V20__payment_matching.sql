@@ -1,0 +1,2 @@
+CREATE INDEX ix_occurrence_match ON payment_occurrences(user_id,due_date,expected_paise,payment_source);
+CREATE INDEX ix_transaction_recurring_history ON financial_transactions(user_id,type,normalized_merchant,transaction_date);
