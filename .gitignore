@@ -7,3 +7,5 @@
 work/
 .idea/
 .vscode/
+
+*.log

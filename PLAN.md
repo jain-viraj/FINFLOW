@@ -1,9 +1,9 @@
-# FINFLOW development plan
+# FINFLOW original development roadmap
 
 | Phase | Deliverable | Verification |
 | --- | --- | --- |
 | 1 | Java 21 Spring Boot foundation, MySQL/Flyway, identity persistence, security defaults and OpenAPI | Clean migration, Hibernate schema validation, health check and deny-by-default test |
-| 2 | Registration, login, JWT access, rotating refresh sessions, logout and SMS password reset | Validate account uniqueness, token replay handling, authorization and OTP expiry, resend and attempt limits |
+| 2 | Registration, login, JWT access, rotating refresh sessions, logout and email OTP password reset | Validate account uniqueness, token replay handling, authorization and OTP expiry, resend and attempt limits |
 | 3 | React/Vite shell, auth pages and protected dashboard backed by the REST API | Verify auth redirects, recovery routes, empty states, responsive navigation and authenticated API access |
 | 4 | Transaction CRUD, filters, search, pagination, dashboard summaries and charts | Verify ownership, date boundaries, sorting and decimal totals against stored transactions |
 | 5 | Monthly category budgets and threshold alerts | Verify previous-month comparisons and threshold deduplication |
