@@ -1,4 +1,4 @@
-﻿import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 const W = 595, H = 842, M = 42, CONTENT = W - M * 2;
 const C = {
@@ -255,8 +255,11 @@ export async function createReport(data, periodLabel, investmentReport, budgets 
   if (!allocation.length) l.para('No priced holdings to display.', M, 490, CONTENT, { color: C.muted });
   allocation.slice(0, 7).forEach((row, i) => l.barRow(label(row.type), asMoney(row.value), numeric(row.percentage) / 100, 492 + i * 24));
   const investmentTop = 503 + Math.max(1, Math.min(7, allocation.length)) * 24;
+  const noObservationInPeriod = report?.holdings.length > 0 && report.holdings.every(item => item.closingDate && item.closingDate < report.start);
   l.noteBox('Valuation coverage', report && report.holdings.length ? (report.periodReturn == null
-    ? 'Opening or closing values were missing for comparable holdings. Continue updating valuations to build a useful return history.'
+    ? (noObservationInPeriod
+      ? 'No valuation was published during the selected period. Latest available prices are shown in the holdings table.'
+      : 'Opening or closing prices were unavailable for the selected period. Historical prices and recorded valuations are refreshed automatically.')
     : 'Growth is calculated for ' + report.comparableHoldings + ' covered holdings. Market prices are dated closing prices; manual values are the last recorded observations.')
     : 'No investment performance can be calculated from the available holding records.', investmentTop, C.light);
 

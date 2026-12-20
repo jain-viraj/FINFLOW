@@ -34,4 +34,21 @@ class FreeDailyMarketTest {
                 .isEqualByComparingTo("10.00");
         assertThat(FreeDailyMarket.parsePeriod(response, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-12-19"))).isNull();
     }
+
+    @Test
+    void validatesHistoryIdentityAndRejectsStaleComparisonDates() throws Exception {
+        var response = new ObjectMapper().readTree("""
+                {"meta":{"exchange":"NSE","symbol":"MON100","from":"2025-01-01","to":"2025-03-31"},
+                 "data":[{"date":"2025-01-01","close":100},{"date":"2025-02-28","close":110},
+                         {"date":"2025-03-03","close":112},{"date":"2025-03-28","close":120}]}
+                """);
+        assertThat(FreeDailyMarket.validHistory(response, "NSE|MON100")).isTrue();
+        assertThat(FreeDailyMarket.validHistory(response, "BSE|MON100")).isFalse();
+        assertThat(FreeDailyMarket.validHistory(response, "NSE|OTHER")).isFalse();
+        var result = FreeDailyMarket.parsePeriod(response, LocalDate.parse("2025-03-01"), LocalDate.parse("2025-03-31"));
+        assertThat(result.openingPrice()).isEqualByComparingTo("110");
+        assertThat(result.closingPrice()).isEqualByComparingTo("120");
+        assertThat(FreeDailyMarket.parsePeriod(response, LocalDate.parse("2025-01-20"), LocalDate.parse("2025-03-31"))).isNull();
+        assertThat(FreeDailyMarket.parsePeriod(response, LocalDate.parse("2025-03-01"), LocalDate.parse("2025-05-01"))).isNull();
+    }
 }

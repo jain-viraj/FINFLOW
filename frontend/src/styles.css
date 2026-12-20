@@ -36,11 +36,11 @@ h2 { font-size: 1.23rem; font-weight: 650; letter-spacing: -.025em; }
 .brand-icon, .auth-glyph, .overview-icon { display: inline-grid; place-items: center; border-radius: 12px; }
 .brand-icon { display: block; width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0; }
 .auth-shell { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(450px, 1.15fr); min-height: 100dvh; }
-.auth-aside { background: var(--dark); color: #f4fcf7; padding: clamp(2rem, 5vw, 5rem); display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
-.auth-message h2 { font-size: clamp(2.6rem, 5.3vw, 5.3rem); line-height: .98; letter-spacing: -.07em; margin: 1.4rem 0 1rem; }
-.auth-message p { color: #c3d7ca; max-width: 30ch; line-height: 1.6; }
+.auth-aside { background: var(--dark); color: #f4fcf7; padding: clamp(2rem, 5vw, 5rem); display: flex; flex-direction: column; justify-content: flex-start; gap: 3rem; }
+.auth-message { margin-block: auto; }
+.auth-message h2 { font-size: clamp(2.4rem, 4vw, 4.4rem); line-height: 1.06; letter-spacing: -.055em; margin: 1.4rem 0 1rem; }
+.auth-message p { color: #c3d7ca; max-width: 42ch; line-height: 1.6; }
 .auth-glyph { width: 62px; height: 62px; background: #295244; color: #bef0d2; }
-.privacy { display: inline-flex; gap: .5rem; align-items: center; color: #c3d7ca; font-size: .9rem; }
 .auth-content { padding: 5.5rem 2.5rem 3rem; min-width: 0; display: grid; align-items: center; position: relative; }
 .auth-form-wrap { width: min(100%, 455px); margin-inline: auto; }
 .home-link { position: absolute; top: 2rem; right: 2.5rem; display: flex; gap: .35rem; align-items: center; color: var(--green); font-weight: 650; }
@@ -470,3 +470,66 @@ h2 { font-size: 1.23rem; font-weight: 650; letter-spacing: -.025em; }
 @media(max-width:760px) { .bills-summary {grid-template-columns:1fr;gap:12px;} .bills-summary .payment-summary-card {min-height:112px;padding:16px;} .payment-activity {padding:16px;} .payment-dialog .dialog-header,.payment-form-body,.payment-dialog-footer {padding:16px;} .payment-form .form-grid {gap:8px;} .payment-tabs button {padding:10px 13px;} }
 @media(max-width:420px) { .payment-form .form-grid {grid-template-columns:1fr;} .payment-dialog-footer .dialog-actions {gap:8px;} .payment-preview-metrics strong {font-size:1rem;} }
 @media(max-width:760px) { .payment-form .payment-field .payment-field-error { min-height:2.8em; } }
+
+/* Landing page */
+.auth-home {
+  --landing-column: 480px;
+  --landing-gutter: clamp(2rem, 6vw, 6rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.auth-home .auth-aside,
+.auth-home .auth-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 48px minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 2rem;
+  padding: 2.5rem var(--landing-gutter) 5rem;
+}
+.auth-home .auth-aside > a {
+  width: min(100%, var(--landing-column));
+  justify-self: center;
+}
+.auth-home .auth-message,
+.auth-home .home-intro {
+  grid-row: 2;
+  width: min(100%, var(--landing-column));
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  min-height: 18rem;
+}
+.auth-home .auth-message h2,
+.auth-home .home-intro h1 {
+  font-size: clamp(2.4rem, 3.5vw, 3.55rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  margin: 0;
+}
+.auth-home .auth-message p,
+.auth-home .home-intro .section-intro {
+  font-size: 1.08rem;
+  max-width: 42ch;
+  margin: 1.25rem 0 0;
+  line-height: 1.65;
+}
+.auth-home .home-actions { gap: .85rem; margin-top: 2rem; }
+.auth-home .home-actions a { min-height: 50px; padding-inline: 1.35rem; }
+.auth-home .auth-content { background: #f7f9f7; }
+@media (max-width: 1000px) {
+  .auth-home { --landing-gutter: 2rem; }
+  .auth-home .auth-message h2,
+  .auth-home .home-intro h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+}
+@media (max-width: 800px) {
+  .auth-home { grid-template-columns: minmax(0, 1fr); }
+  .auth-home .auth-aside { display: none; }
+  .auth-home .auth-content { padding: 1.5rem 1.5rem 3rem; grid-template-rows: 48px minmax(0, 1fr); }
+  .auth-home .home-intro { min-height: 0; }
+  .auth-home .home-intro h1 { font-size: clamp(2.25rem, 7vw, 3rem); }
+  .auth-home .mobile-brand { display: block; position: static; width: min(100%, var(--landing-column)); }
+}

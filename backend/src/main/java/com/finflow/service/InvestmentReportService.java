@@ -32,11 +32,15 @@ public class InvestmentReportService {
         this.zone = ZoneId.of(zone);
     }
 
-    @Scheduled(initialDelay = 30_000, fixedDelay = 1_800_000)
+    @Scheduled(initialDelay = 30_000, fixedDelay = 300_000)
     public void captureValuations() {
         for (long owner : repository.findInvestmentOwners()) {
             try {
-                investments.portfolio(owner).holdings().forEach(holding -> history.record(owner, holding));
+                investments.portfolio(owner).holdings().forEach(holding -> {
+                    history.record(owner, holding);
+                    LocalDate today = LocalDate.now(zone);
+                    market.pricePeriod(holding.instrumentKey(), today.minusDays(365), today);
+                });
             } catch (RuntimeException unavailable) {
                 // The next scheduled observation will retry. No estimated price is stored.
             }
@@ -78,7 +82,7 @@ public class InvestmentReportService {
         if (prices != null) {
             return measured(holding, prices.openingDate(), prices.closingDate(),
                     money(prices.openingPrice().multiply(holding.quantity())),
-                    money(prices.closingPrice().multiply(holding.quantity())), "Closing price change, current units");
+                    money(prices.closingPrice().multiply(holding.quantity())), "Historical closing price change, current units");
         }
         var prior = history.before(owner, holding.id(), start.atStartOfDay(zone).toInstant()).orElse(null);
         if (prior != null && observed != null && !observed.isBefore(start) && !observed.isAfter(end)

@@ -38,11 +38,12 @@ class FreeDailyMarket {
     private final Path cacheDirectory = Files.isDirectory(Path.of("work")) ? Path.of("work", "market-cache") : Path.of("../work", "market-cache");
     private volatile java.time.Instant lastRefreshAttempt = java.time.Instant.EPOCH;
     private volatile Map<String, Exchange> exchanges = Map.of();
-    private final Map<String, HistoryEntry> periodCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, HistoryEntry> historyCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, java.time.Instant> historyRetry = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.ArrayDeque<java.time.Instant> historyRequests = new java.util.ArrayDeque<>();
 
     record PricePeriod(LocalDate openingDate, BigDecimal openingPrice, LocalDate closingDate, BigDecimal closingPrice) {}
-    private record HistoryEntry(PricePeriod period, java.time.Instant expiresAt) {}
+    private record HistoryEntry(JsonNode document, java.time.Instant fetchedAt) {}
 
     FreeDailyMarket(@Value("${finflow.market.free-daily-enabled:false}") boolean enabled,
             @Value("${server.address:}") String bindAddress,
@@ -62,31 +63,92 @@ class FreeDailyMarket {
 
     PricePeriod pricePeriod(String key, LocalDate start, LocalDate end) {
         if (!enabled || key == null || !key.matches(KEY_PATTERN)) return null;
-        String cacheKey = key + ":" + start + ":" + end;
+        HistoryEntry entry = history(key, end);
+        return entry == null ? null : parsePeriod(entry.document(), start, end);
+    }
+
+    private synchronized HistoryEntry history(String key, LocalDate end) {
         var now = java.time.Instant.now();
-        var cached = periodCache.get(cacheKey);
-        if (cached != null && cached.expiresAt().isAfter(now)) return cached.period();
-        synchronized (historyRequests) {
-            while (!historyRequests.isEmpty() && historyRequests.peekFirst().isBefore(now.minusSeconds(10))) {
-                historyRequests.removeFirst();
-            }
-            if (historyRequests.size() >= 4) return null;
-            historyRequests.addLast(now);
+        HistoryEntry cached = historyCache.get(key);
+        if (cached == null) {
+            cached = loadHistory(key);
+            if (cached != null) historyCache.put(key, cached);
         }
+        if (cached != null && cached.fetchedAt().plusSeconds(1800).isAfter(now)
+                && !LocalDate.parse(cached.document().path("meta").path("to").asText()).isBefore(end)) {
+            return cached;
+        }
+        if (historyRetry.getOrDefault(key, java.time.Instant.EPOCH).isAfter(now)) return cached;
+        while (!historyRequests.isEmpty() && historyRequests.peekFirst().isBefore(now.minusSeconds(10))) {
+            historyRequests.removeFirst();
+        }
+        if (historyRequests.size() >= 4) return cached;
+        historyRequests.addLast(now);
+        historyRetry.put(key, now.plusSeconds(300));
         try {
-            String[] instrument = key.split("\\|", 2);
+            String[] instrument = key.split("[|]", 2);
+            // One year of history covers every reporting period and its preceding market close.
+            LocalDate from = end.minusDays(376);
             JsonNode response = client.get().uri("/v1/ohlcv/{exchange}/{symbol}?from={from}&to={to}",
-                    instrument[0].toLowerCase(Locale.ROOT), instrument[1], start.minusDays(10), end)
+                    instrument[0].toLowerCase(Locale.ROOT), instrument[1], from, end)
                     .retrieve().body(JsonNode.class);
-            PricePeriod result = parsePeriod(response, start, end);
-            if (periodCache.size() >= 1000) periodCache.entrySet().removeIf(entry -> entry.getValue().expiresAt().isBefore(now));
-            if (periodCache.size() < 1000) periodCache.put(cacheKey, new HistoryEntry(result, now.plusSeconds(300)));
-            return result;
+            if (!validHistory(response, key)) return cached;
+            HistoryEntry fresh = new HistoryEntry(response, now);
+            historyCache.put(key, fresh);
+            saveHistory(key, response);
+            return fresh;
         } catch (RestClientException unavailable) {
+            return cached;
+        }
+    }
+
+    private Path historyFile(String key) {
+        // The validated key may contain a slash. Encode it so it cannot create a path.
+        return cacheDirectory.resolve("history-" + key.replace("|", "-").replace("/", "%2F") + ".json");
+    }
+
+    private HistoryEntry loadHistory(String key) {
+        try {
+            Path file = historyFile(key);
+            if (!Files.isRegularFile(file) || Files.size(file) > 2 * 1024 * 1024) return null;
+            JsonNode document = cacheMapper.readTree(Files.readAllBytes(file));
+            return validHistory(document, key)
+                    ? new HistoryEntry(document, Files.getLastModifiedTime(file).toInstant()) : null;
+        } catch (Exception invalid) {
             return null;
         }
     }
 
+    private void saveHistory(String key, JsonNode document) {
+        try {
+            Files.createDirectories(cacheDirectory);
+            Path file = historyFile(key);
+            Path temporary = Files.createTempFile(cacheDirectory, "history-", ".tmp");
+            try {
+                Files.write(temporary, cacheMapper.writeValueAsBytes(document));
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
+        } catch (java.io.IOException unavailable) {
+            // Verified prices remain available in memory.
+        }
+    }
+
+    static boolean validHistory(JsonNode document, String key) {
+        if (document == null || !document.path("data").isArray() || document.path("data").isEmpty()) return false;
+        var meta = document.path("meta");
+        String[] instrument = key.split("[|]", 2);
+        if (!instrument[0].equalsIgnoreCase(meta.path("exchange").asText())
+                || !instrument[1].equalsIgnoreCase(meta.path("symbol").asText())) return false;
+        try {
+            LocalDate from = LocalDate.parse(meta.path("from").asText());
+            LocalDate to = LocalDate.parse(meta.path("to").asText());
+            return !from.isAfter(to) && !to.isAfter(LocalDate.now(INDIA));
+        } catch (java.time.format.DateTimeParseException invalid) {
+            return false;
+        }
+    }
     static PricePeriod parsePeriod(JsonNode response, LocalDate start, LocalDate end) {
         if (response == null || !response.path("data").isArray()) return null;
         LocalDate openingDate = null, closingDate = null;
@@ -97,10 +159,12 @@ class FreeDailyMarket {
                 if (!row.path("close").isNumber() || date.isAfter(end)) continue;
                 BigDecimal price = row.path("close").decimalValue();
                 if (price.signum() <= 0 || price.compareTo(new BigDecimal("1e17")) >= 0) continue;
-                if (date.isBefore(start) && (openingDate == null || date.isAfter(openingDate))) {
+                if (date.isBefore(start) && !date.isBefore(start.minusDays(10))
+                        && (openingDate == null || date.isAfter(openingDate))) {
                     openingDate = date;
                     opening = price;
-                } else if (!date.isBefore(start) && (closingDate == null || date.isAfter(closingDate))) {
+                } else if (!date.isBefore(start) && !date.isBefore(end.minusDays(10))
+                        && (closingDate == null || date.isAfter(closingDate))) {
                     closingDate = date;
                     closing = price;
                 }

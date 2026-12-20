@@ -90,7 +90,7 @@ try {
     # Email delivery is checked when requested, so an SMTP outage cannot stop startup.
     $env:SPRING_MAIL_TEST_CONNECTION = 'false'
     Write-Host 'Starting FINFLOW with Gmail delivery configured...'
-    $apiJar = if (Test-Path -LiteralPath "$root\work\bills-ui-api.jar") { 'work/bills-ui-api.jar' } elseif (Test-Path -LiteralPath "$root\work\investments-api.jar") { 'work/investments-api.jar' } elseif (Test-Path -LiteralPath "$root\work\payments-api.jar") { 'work/payments-api.jar' } elseif (Test-Path -LiteralPath "$root\work\merchant-api.jar") { 'work/merchant-api.jar' } else { 'work/finflow-assistant.jar' }
+    $apiJar = if (Test-Path -LiteralPath "$root\work\history-api.jar") { 'work/history-api.jar' } elseif (Test-Path -LiteralPath "$root\work\bills-ui-api.jar") { 'work/bills-ui-api.jar' } elseif (Test-Path -LiteralPath "$root\work\investments-api.jar") { 'work/investments-api.jar' } elseif (Test-Path -LiteralPath "$root\work\payments-api.jar") { 'work/payments-api.jar' } elseif (Test-Path -LiteralPath "$root\work\merchant-api.jar") { 'work/merchant-api.jar' } else { 'work/finflow-assistant.jar' }
     $backend = Start-Process -FilePath $java -ArgumentList "-jar $apiJar" -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root\work\desktop-api.log" -RedirectStandardError "$root\work\desktop-api.err"
 } catch {
     if (!$web.HasExited) { $web.Kill() }

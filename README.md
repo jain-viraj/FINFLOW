@@ -167,7 +167,7 @@ Daily closing prices are dated snapshots. Day change is available only with veri
 - Import categorization uses merchant aliases, normalization, learned user rules and optional Gemini classification. Uncertain entries can be reviewed and categorized manually.
 - Goal contributions reserve available cash, and withdrawals release it. Transfers are excluded from income and expense totals.
 - Bills and EMIs track expected payments and support manual confirmation or automatic recording for fixed recurring payments. FINFLOW does not execute bank payments.
-- Select a dashboard period and download a PDF report. Investment period returns require comparable valuation observations and are marked unavailable when data is missing.
+- Select a dashboard period and download a PDF report. Investment period returns use verified historical closing prices or recorded valuations. The optional daily provider saves up to a year of history per linked instrument in the ignored work/market-cache directory and refreshes it periodically. Reports identify the measured dates and show unavailable when a reliable comparison is missing.
 
 ## Tests
 

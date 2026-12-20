@@ -152,9 +152,8 @@ export function Dashboard() {
 
 export function Home() {
   const { account } = useAuth();
-  return <div className="auth-form-wrap">
-    <span className="overview-icon"><ChartNoAxesCombined size={27} /></span>
-    <h1>Personal finance, in focus.</h1>
+  return <div className="auth-form-wrap home-intro">
+    <h1>Personal finance,<br className="home-heading-break" /> in focus.</h1>
     <p className="section-intro">Create your FINFLOW workspace to manage your finances in one place.</p>
     <div className="home-actions">
       <Link className="primary-button" to={account ? '/dashboard' : '/register'}>
